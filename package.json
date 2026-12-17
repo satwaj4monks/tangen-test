@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "tangen dev",
+    "start": "tangen start",
     "push": "tangen push",
     "types": "tangen types"
   },
