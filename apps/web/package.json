@@ -1,0 +1,21 @@
+{
+  "name": "tangen-test",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tangen dev",
+    "start": "tangen start",
+    "push": "tangen push",
+    "types": "tangen types"
+  },
+  "dependencies": {
+    "@tangen/cms": "^0.2",
+    "@tangen/api": "^0.2",
+    "@tangen/admin": "^0.2"
+  },
+  "devDependencies": {
+    "@tangen/cli": "^0.2",
+    "typescript": "^5",
+    "@types/node": "^22"
+  }
+}
