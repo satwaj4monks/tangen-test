@@ -1,3 +1,23 @@
+import blogPost from './blog-post/schema'
+import author from './author/schema'
+import category from './category/schema'
+import tag from './tag/schema'
+import page from './page/schema'
+import product from './product/schema'
+import productVariant from './product-variant/schema'
+import order from './order/schema'
+import customer from './customer/schema'
+import review from './review/schema'
+import faq from './faq/schema'
+import testimonial from './testimonial/schema'
+import event from './event/schema'
+import job from './job/schema'
+import caseStudy from './case-study/schema'
+import teamMember from './team-member/schema'
+import location from './location/schema'
+import newsletter from './newsletter/schema'
+import landingPage from './landing-page/schema'
+import mediaGallery from './media-gallery/schema'
 import { defineSchema } from '@tangen/cms'
 
 // Add your content types here.
@@ -5,4 +25,4 @@ import { defineSchema } from '@tangen/cms'
 // import { Post } from './post'
 // export default defineSchema({ types: [Post] })
 
-export default defineSchema({ types: [] })
+export default defineSchema({ types: [blogPost, author, category, tag, page, product, productVariant, order, customer, review, faq, testimonial, event, job, caseStudy, teamMember, location, newsletter, landingPage, mediaGallery] })

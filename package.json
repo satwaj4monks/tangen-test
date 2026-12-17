@@ -9,9 +9,13 @@
     "types": "tangen types"
   },
   "dependencies": {
-    "@tangen/cms": "^0.2",
+    "@aws-sdk/client-s3": "^3.1192.0",
+    "@tangen/admin": "^0.2",
     "@tangen/api": "^0.2",
-    "@tangen/admin": "^0.2"
+    "@tangen/cms": "^0.2",
+    "date-fns": "^4.4.0",
+    "marked": "^18.4.2",
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
     "@tangen/cli": "^0.2",
