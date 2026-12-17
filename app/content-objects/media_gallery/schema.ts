@@ -1,8 +1,8 @@
 import { defineObjectType, field } from '@tangen/cms'
 
 export default defineObjectType({
-  name: 'case-study',
-  label: 'Case study',
+  name: 'media_gallery',
+  label: 'Media gallery',
   fields: {
     summary: field.textarea({ label: 'Summary' }),
     body: field.richtext({ label: 'Body' }),
