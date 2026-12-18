@@ -11,3 +11,6 @@ app/generated/*.d.ts
 # Never commit env files (only the template)
 .env.*
 !.env.example
+
+# Local Tangen Cloud test settings (token, API key)
+cloud.env

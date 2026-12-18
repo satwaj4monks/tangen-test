@@ -1,0 +1,52 @@
+# Local end-to-end test: Tangen CMS (API + Admin) + a small site + Deploy to Tangen Cloud.
+# Runs in Linux because `tangen bootstrap` breaks on Windows paths.
+#   1. cp cloud.env.example cloud.env   (fill the token and key)
+#   2. docker compose -f docker-compose.cms.yml up
+#   API  http://localhost:3100   Admin http://localhost:3001   Site http://localhost:3200
+#   Tangen Cloud panel: http://localhost:3100/api/v1/custom/cloud
+# Test values only. Your own .env is hidden from the containers.
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: tangen
+      POSTGRES_PASSWORD: localtest
+      POSTGRES_DB: tangen_cms
+    ports: ["5544:5432"]
+    volumes: [cms-db:/var/lib/postgresql]
+
+  cms:
+    image: oven/bun:1-alpine
+    working_dir: /app
+    depends_on: [db]
+    env_file: [cloud.env]
+    environment:
+      DATABASE_URL: postgres://tangen:localtest@db:5432/tangen_cms
+      JWT_SECRET: local-test-only-not-a-real-secret
+      PORT: "3100"
+      TANGEN_ADMIN_HOST: 0.0.0.0
+    ports: ["3100:3100", "3001:3001"]
+    volumes:
+      - .:/app
+      - cms-node-modules:/app/node_modules
+      - ./docker/no-env:/app/.env:ro
+    command: sh -c "bun install && export PATH=/app/node_modules/.bin:$$PATH && tangen bootstrap && tangen dev"
+
+  site:
+    image: oven/bun:1-alpine
+    working_dir: /site
+    depends_on: [cms]
+    env_file: [cloud.env]
+    environment:
+      PORT: "3200"
+      TANGEN_API_URL: http://cms:3100/api/v1
+    ports: ["3200:3200"]
+    volumes:
+      - ./site:/site
+      - site-node-modules:/site/node_modules
+    command: sh -c "bun install && bun run start"
+
+volumes:
+  cms-db:
+  cms-node-modules:
+  site-node-modules:

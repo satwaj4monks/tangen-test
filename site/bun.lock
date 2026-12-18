@@ -1,0 +1,17 @@
+{
+  "lockfileVersion": 2,
+  "configVersion": 1,
+  "workspaces": {
+    "": {
+      "name": "tangen-test-site",
+      "dependencies": {
+        "@tangen/sdk": "^0.4.2",
+      },
+    },
+  },
+  "packages": {
+    "@tangen/sdk": ["@tangen/sdk@0.4.2", "", { "dependencies": { "@tangen/types": "^0.6.4" } }, "sha512-hc5eg48qL5Jp0FlKfVGuXosgn6qcNySEKKh4MCeVJP+YrmGQM7jqTJ3XqBdKLKbZderBlWAUhsgb5Cc2JDWD7A=="],
+
+    "@tangen/types": ["@tangen/types@0.6.7", "", {}, "sha512-pziSBpqOWFvo985WGrLtLbavOK/hKYKSSQi2854kCtpGY2q+x3GmRt2sBG0UVHUGuWPJO9DMsxordAtphRG3Vw=="],
+  }
+}

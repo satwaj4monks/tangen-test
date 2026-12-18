@@ -21,3 +21,16 @@ bun install
 bunx tangen bootstrap
 bun run start
 ```
+
+## cms-cloud: run the whole thing locally
+
+Tangen CMS (API + Admin) + a small site + Deploy to a local Tangen Cloud. Runs in Linux containers because `tangen bootstrap` breaks on Windows paths.
+
+```bash
+cp cloud.env.example cloud.env   # fill TANGEN_CLOUD_TOKEN and TANGEN_API_KEY (never committed)
+docker compose -f docker-compose.cms.yml up
+```
+
+- API http://localhost:3100 · Admin http://localhost:3001 · Site http://localhost:3200
+- Tangen Cloud panel: http://localhost:3100/api/v1/custom/cloud (localhost only; Deploy calls Tangen Cloud from the server with the project token)
+- First run: create the owner account at http://localhost:3001/wsp_tangen_test/setup, then an API key (Read-only content) for the site.
