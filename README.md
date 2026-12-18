@@ -12,6 +12,7 @@ Made with `tangen create` (@tangen/cli 0.2.10). Starts with `tangen start` (the 
 | `no-start` | Backend without a `start` script | **Fail**: deploy blocked |
 | `no-lockfile` | No `bun.lock` committed | **Warn**: deploys, with a warning |
 | `monorepo` | The same app in `apps/web`, lockfile at the root (set Folder to `apps/web`) | **Pass** |
+| `frontend` | Frontend only: a small Bun site that reads posts with `@tangen/sdk` (`build` + `start`, health `GET /health`; set `TANGEN_API_URL` and `TANGEN_API_KEY`) | **Pass** (frontend) |
 
 ## Run locally
 

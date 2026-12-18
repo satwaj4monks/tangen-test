@@ -5,15 +5,8 @@
     "moduleResolution": "bundler",
     "strict": true,
     "skipLibCheck": true,
-    "noEmit": true,
-    "types": [
-      "node"
-    ]
+    "types": ["bun"],
+    "noEmit": true
   },
-  "include": [
-    "app"
-  ],
-  "exclude": [
-    "node_modules"
-  ]
+  "include": ["src"]
 }
