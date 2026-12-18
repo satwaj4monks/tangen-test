@@ -1,0 +1,7 @@
+{
+  "name": "spike-env",
+  "private": true,
+  "scripts": {
+    "start": "bun server.ts"
+  }
+}
