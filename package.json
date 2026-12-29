@@ -1,20 +1,17 @@
 {
-  "name": "tangen-test",
+  "name": "tangen-test-admin",
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "tangen dev",
-    "start": "tangen push && tangen start",
-    "push": "tangen push",
-    "types": "tangen types"
+    "build": "tangen build",
+    "start": "bun admin-server.ts"
   },
   "dependencies": {
-    "@tangen/cms": "^0.2",
-    "@tangen/api": "^0.2",
-    "@tangen/admin": "^0.2"
+    "@tangen/admin": "^0.2",
+    "@tangen/cli": "^0.2",
+    "@tangen/sdk": "^0.4.2"
   },
   "devDependencies": {
-    "@tangen/cli": "^0.2",
     "typescript": "^5",
     "@types/node": "^22"
   }
