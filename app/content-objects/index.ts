@@ -1,8 +1,4 @@
 import { defineSchema } from '@tangen/cms'
+import post from './post/schema'
 
-// Add your content types here.
-// Example:
-// import { Post } from './post'
-// export default defineSchema({ types: [Post] })
-
-export default defineSchema({ types: [] })
+export default defineSchema({ types: [post] })
