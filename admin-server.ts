@@ -13,7 +13,11 @@ async function toApi(request: Request, url: URL): Promise<Response> {
   for (const name of ["host", "connection", "accept-encoding"]) headers.delete(name);
   headers.set("x-forwarded-host", url.host);
   try {
-    return await fetch(api + url.pathname + url.search, { method: request.method, headers, body: request.body, redirect: "manual" });
+    const answer = await fetch(api + url.pathname + url.search, { method: request.method, headers, body: request.body, redirect: "manual" });
+    // fetch has already unpacked a compressed answer, so the browser must not be told to do it again.
+    const out = new Headers(answer.headers);
+    if (out.has("content-encoding")) for (const name of ["content-encoding", "content-length"]) out.delete(name);
+    return new Response(answer.body, { status: answer.status, headers: out });
   } catch {
     return Response.json({ error: "The backend did not answer" }, { status: 502 });
   }
