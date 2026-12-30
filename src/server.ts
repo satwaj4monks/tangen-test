@@ -1,57 +1,53 @@
-// A tiny Tangen frontend: one page that reads posts from a Tangen CMS API with @tangen/sdk.
+// A small Tangen website: it reads posts from a Tangen CMS and shows a new one by itself, without a deploy.
 // Settings come from the environment (never committed): TANGEN_API_URL, TANGEN_API_KEY, PORT.
-import { createClient, TangenError } from "@tangen/sdk";
+import { createPosts, type Post } from "./posts";
+import { home, notice, page, single } from "./render";
 
-const port = Number(process.env.PORT ?? 3000);
-const apiUrl = process.env.TANGEN_API_URL;
-const apiKey = process.env.TANGEN_API_KEY;
-const client = apiUrl && apiKey ? createClient({ apiUrl, apiKey, timeoutMs: 5_000, retries: 0 }) : null;
+const posts = createPosts(process.env.TANGEN_API_URL, process.env.TANGEN_API_KEY);
 
-const escape = (text: string) =>
-  text.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+const ASSETS: Record<string, string> = { "site.css": "text/css", "live.js": "text/javascript", "mark.svg": "image/svg+xml", "bricolage-grotesque.woff2": "font/woff2" };
+const files = new Map<string, ArrayBuffer>();
+for (const name of Object.keys(ASSETS)) files.set(name, await Bun.file(new URL(`../assets/${name}`, import.meta.url)).arrayBuffer());
+const assets = Bun.hash([...files.values()].map((file) => Bun.hash(file)).join()).toString(36);
 
-const page = (body: string) =>
-  `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Tangen test site</title></head><body><h1>Tangen test site</h1>${body}</body></html>`;
+const SAFETY = {
+  "content-security-policy": "default-src 'none'; img-src 'self' https:; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+  "x-content-type-options": "nosniff",
+  "referrer-policy": "strict-origin-when-cross-origin",
+};
+const html = (body: string, status = 200) => new Response(body, { status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache", ...SAFETY } });
+const versionOf = (list: Post[]) => Bun.hash(JSON.stringify(list)).toString(36);
 
-// Tangen allows 600 requests a minute for one API key, so we don't ask it for every visitor: everyone within
-// 2 seconds shares one answer, and if the CMS is slow or down, visitors keep seeing the last posts.
-const FRESH_MS = 2_000;
-let posts: string[] | null = null;
-let askedAt = 0;
-let asking: Promise<void> | null = null;
-let problem = "";
-
-async function ask(): Promise<void> {
-  try {
-    const result = await client!.objects("post").limit(10).get();
-    posts = result.data.map((p) => String(p.title ?? p.slug ?? ""));
-    problem = "";
-  } catch (error) {
-    problem = error instanceof TangenError ? String(error.status) : "network";
-    console.error(`posts not loaded from the CMS (${problem})`);
-  }
-}
-
-async function home(): Promise<string> {
-  if (!client) return page("<p>Not connected to a Tangen CMS yet. Set TANGEN_API_URL and TANGEN_API_KEY.</p>");
-  if (!asking && Date.now() - askedAt >= FRESH_MS) {
-    askedAt = Date.now();
-    asking = ask().finally(() => (asking = null));
-  }
-  // Wait for fresh posts, but not longer than a second when we have some to show.
-  if (asking) await (posts ? Promise.race([asking, Bun.sleep(1_000)]) : asking);
-  if (!posts) return page(`<p>Could not load posts from the CMS (${problem}).</p>`);
-  return page(posts.length ? `<ul>${posts.map((title) => `<li>${escape(title)}</li>`).join("")}</ul>` : "<p>No posts yet.</p>");
-}
-
-Bun.serve({
-  port,
+const server = Bun.serve({
+  port: Number(process.env.PORT ?? 3000),
   async fetch(request) {
     const { pathname } = new URL(request.url);
     if (pathname === "/health") return new Response("ok");
-    if (pathname === "/") return new Response(await home(), { headers: { "content-type": "text/html; charset=utf-8" } });
-    return new Response("Not found", { status: 404 });
+    if (pathname.startsWith("/assets/")) {
+      const name = pathname.slice("/assets/".length);
+      const file = files.get(name);
+      return file
+        ? new Response(file, { headers: { "content-type": ASSETS[name]!, "cache-control": "public, max-age=31536000, immutable", "x-content-type-options": "nosniff" } })
+        : new Response("Not found", { status: 404 });
+    }
+
+    const list = await posts.get();
+    if (pathname === "/version") return new Response(list ? versionOf(list) : "", { headers: { "cache-control": "no-store" } });
+    if (!list) {
+      const [title, text] = posts.connected
+        ? ["The posts can't be loaded right now", "The CMS did not answer. This page tries again when you reload it."]
+        : ["Not connected to a Tangen CMS yet", "Set TANGEN_API_URL and TANGEN_API_KEY for this site, then restart it."];
+      // 200 on purpose: the hosting checks this page, and must not restart or roll back a site whose CMS is still starting.
+      return html(page({ title, main: notice(title, text), assets }));
+    }
+    if (pathname === "/") {
+      const description = list[0]?.description;
+      return html(page({ title: "Tangen demo site", ...(description ? { description } : {}), main: home(list), assets, version: versionOf(list) }));
+    }
+    const id = pathname.match(/^\/posts\/([^/]+)$/)?.[1];
+    const post = id && list.find((p) => p.id === id);
+    if (post) return html(page({ title: `${post.title} | Tangen demo site`, ...(post.description ? { description: post.description } : {}), main: single(post), assets, version: versionOf(list) }));
+    return html(page({ title: "Page not found", main: notice("This page isn't here", "The post may have been unpublished, or the address has a typing mistake.", true), assets }), 404);
   },
 });
-
-console.log(`Tangen test site on port ${port}`);
+console.log(`Tangen demo site on port ${server.port}`);
