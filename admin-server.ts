@@ -37,7 +37,8 @@ const server = Bun.serve({
     }
     if (path.startsWith(root + sep)) {
       const file = Bun.file(path);
-      if (await file.exists()) return new Response(file);
+      // Built files have a hash in their name, so a browser may keep them.
+      if (await file.exists()) return new Response(file, { headers: url.pathname.startsWith("/assets/") ? { "cache-control": "public, max-age=31536000, immutable" } : {} });
     }
     // The Admin's own pages (/login, /content/…) are drawn by index.html.
     return new Response(Bun.file(resolve(root, "index.html")), { headers: { "cache-control": "no-cache" } });
