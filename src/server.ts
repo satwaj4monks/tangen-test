@@ -13,6 +13,6 @@ Bun.serve({
       hanging = true;
       return new Response("This site hangs from now on, until it is restarted.");
     }
-    return new Response(`Hang test site, VERSION 3. Started ${started}.`);
+    return new Response(`Hang test site, VERSION 4. Started ${started}.`);
   },
 });

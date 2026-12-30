@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "bun --watch src/server.ts",
-    "build": "bun build src/server.ts --target bun --outdir dist",
+    "build": "sleep 240 && bun build src/server.ts --target bun --outdir dist",
     "start": "bun dist/server.js"
   },
   "dependencies": {
